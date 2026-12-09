@@ -1,0 +1,32 @@
+# Alert rules for LinkLite (XP-46). Prometheus decides when an alert fires, with these fixed
+# rules; the AI only writes a summary of an alert that is already firing
+# (observability/ai-alert/summarize_alert.py).
+groups:
+  - name: linklite
+    rules:
+      - alert: ServiceDown
+        expr: up{job=~"link|redirect|analytics"} == 0
+        for: 15s
+        labels:
+          severity: critical
+        annotations:
+          summary: "{{ $labels.job }}-service does not answer Prometheus"
+
+      # The redirect calls link-service (needed) and analytics-service (best effort, ADR-001).
+      - alert: DependencyCallsFailing
+        expr: sum by (dependency) (rate(linklite_dependency_call_seconds_count{outcome="error"}[1m])) > 0
+        for: 15s
+        labels:
+          severity: warning
+        annotations:
+          summary: "Redirect calls to {{ $labels.dependency }}-service are failing"
+
+      - alert: RedirectSlow
+        expr: >-
+          histogram_quantile(0.95, sum by (le)
+          (rate(http_request_duration_seconds_bucket{job="redirect",handler="/{code}"}[1m]))) > 0.25
+        for: 1m
+        labels:
+          severity: warning
+        annotations:
+          summary: "95% of redirects should take less than 250 ms, now it is {{ $value | humanizeDuration }}"
