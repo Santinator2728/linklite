@@ -15,18 +15,19 @@ select = ["E", "F", "W", "I", "B", "UP", "S", "SIM"]
 "services/*/tests/*" = ["S101"]  # assert is how pytest works
 "ai-gates/*/test_*.py" = ["S101"]
 "dast/test_*.py" = ["S101"]
+"observability/*/test_*.py" = ["S101"]
 
 [tool.ruff.lint.isort]
-known-first-party = ["link_service", "redirect_service", "analytics_service", "review", "zap_gate"]
+known-first-party = ["link_service", "redirect_service", "analytics_service", "review", "zap_gate", "summarize_alert"]
 
 [tool.pytest.ini_options]
 addopts = "--import-mode=importlib"
-pythonpath = ["services/link", "services/redirect", "services/analytics", "ai-gates/code-review", "dast"]
-testpaths = ["services", "ai-gates", "dast"]
+pythonpath = ["services/link", "services/redirect", "services/analytics", "ai-gates/code-review", "dast", "observability/ai-alert"]
+testpaths = ["services", "ai-gates", "dast", "observability"]
 
 [tool.coverage.run]
-source = ["services", "ai-gates", "dast"]
-omit = ["services/*/tests/*", "ai-gates/*/test_*.py", "dast/test_*.py"]
+source = ["services", "ai-gates", "dast", "observability"]
+omit = ["services/*/tests/*", "ai-gates/*/test_*.py", "dast/test_*.py", "observability/*/test_*.py"]
 relative_files = true
 
 [tool.coverage.report]

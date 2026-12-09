@@ -164,6 +164,11 @@ jobs:
       - name: Observability check – Prometheus scrapes the services, Grafana has the dashboard
         run: python tests/system/observability_check.py
 
+      - name: Alert check – stop analytics-service, the alerts must fire and redirects keep working
+        run: |
+          docker compose stop analytics
+          python tests/system/alert_check.py
+
       - name: Service logs
         if: always()
         run: docker compose logs

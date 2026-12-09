@@ -1,0 +1,10 @@
+# AI alert summary (Jira XP-46). Everything that can change the summary lives here, under
+# version control, like the AI code review gate (ai-gates/code-review/config.yaml).
+
+# Exact model ID, never an alias such as "latest": a new model must not change the summary silently.
+model: claude-opus-5-5
+
+# How much the model reasons before answering. Set explicitly: the model's default can change.
+effort: medium
+
+max_tokens: 8000

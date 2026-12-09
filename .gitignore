@@ -9,3 +9,5 @@ htmlcov/
 *.db
 .DS_Store
 .local-data/
+alert-summary.json
+alert-summary.md
