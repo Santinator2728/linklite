@@ -83,7 +83,8 @@ function renderLinks() {
 
     item.append(info, clicks);
     list.append(item);
-    clicksFor(link.code).then((value) => {
+    // clicksFor never rejects (it answers "–" on any error), so nothing has to wait for it.
+    void clicksFor(link.code).then((value) => {
       count.textContent = value;
     });
   }
