@@ -3,6 +3,7 @@
 import os
 
 from fastapi import FastAPI, status
+from fastapi.middleware.cors import CORSMiddleware
 from prometheus_client import CollectorRegistry
 from prometheus_fastapi_instrumentator import Instrumentator, metrics
 from pydantic import BaseModel, Field
@@ -11,6 +12,10 @@ from analytics_service.store import ClickStore
 
 # Request time buckets in seconds, fine enough to see the few milliseconds of an internal call.
 LATENCY_BUCKETS = (0.001, 0.0025, 0.005, 0.01, 0.025, 0.05, 0.1, 0.25, 0.5, 1.0, 2.5)
+
+# The LinkLite web page (served by link-service, XP-38) reads click counts from the browser.
+# Only that page may do it, and only with GET: browsers can not record clicks here.
+WEB_ORIGIN = os.environ.get("WEB_ORIGIN", "http://localhost:8001")
 
 
 class ClickEvent(BaseModel):
@@ -32,6 +37,7 @@ def create_app(store: ClickStore | None = None) -> FastAPI:
     Instrumentator(excluded_handlers=["^/metrics$", "^/health$"], registry=metrics_registry).add(
         metrics.default(latency_lowr_buckets=LATENCY_BUCKETS, registry=metrics_registry)
     ).instrument(app).expose(app, include_in_schema=False)
+    app.add_middleware(CORSMiddleware, allow_origins=[WEB_ORIGIN], allow_methods=["GET"])
 
     @app.get("/health")
     def health() -> dict[str, str]:

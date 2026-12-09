@@ -49,3 +49,24 @@ def test_metrics_endpoint_counts_requests(client):
     body = client.get("/metrics").text
 
     assert 'http_requests_total{handler="/stats/{code}",method="GET",status="2xx"}' in body
+
+
+def test_web_page_may_read_click_counts(client):
+    response = client.get("/stats/abc1234", headers={"Origin": "http://localhost:8001"})
+
+    assert response.headers["access-control-allow-origin"] == "http://localhost:8001"
+
+
+def test_other_sites_may_not_read_click_counts(client):
+    response = client.get("/stats/abc1234", headers={"Origin": "https://evil.example"})
+
+    assert "access-control-allow-origin" not in response.headers
+
+
+def test_browsers_may_not_record_clicks(client):
+    response = client.options(
+        "/clicks",
+        headers={"Origin": "http://localhost:8001", "Access-Control-Request-Method": "POST"},
+    )
+
+    assert response.status_code == 400

@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="redirect-url" content="{{REDIRECT_URL}}">
+  <meta name="analytics-url" content="{{ANALYTICS_URL}}">
+  <title>LinkLite – short links</title>
+  <link rel="stylesheet" href="/static/style.css">
+  <script src="/static/app.js" defer></script>
+</head>
+<body>
+  <main class="page">
+    <header class="brand">
+      <span class="logo" aria-hidden="true">↗</span>
+      <h1>LinkLite</h1>
+      <p class="tagline">Paste a long link, get a short one, see how many people open it.</p>
+    </header>
+
+    <form id="shorten-form" class="card" novalidate>
+      <label for="url-input" class="label">Long link</label>
+      <div class="row">
+        <input id="url-input" type="url" name="url" placeholder="https://example.com/a/very/long/page"
+               autocomplete="off" required>
+        <button type="submit" id="shorten-button">Shorten</button>
+      </div>
+      <p id="message" class="message" role="status" aria-live="polite"></p>
+    </form>
+
+    <section id="result" class="card result" hidden>
+      <p class="label">Your short link</p>
+      <div class="row">
+        <a id="result-link" class="short" target="_blank" rel="noopener noreferrer"></a>
+        <button type="button" id="copy-button" class="secondary">Copy</button>
+      </div>
+      <p id="result-target" class="target"></p>
+    </section>
+
+    <section class="card">
+      <div class="list-header">
+        <h2>Your links</h2>
+        <button type="button" id="refresh-button" class="ghost">Refresh clicks</button>
+      </div>
+      <p id="empty" class="muted">The links you create in this browser appear here.</p>
+      <ul id="links" class="links"></ul>
+    </section>
+
+    <footer class="footer">LinkLite · X-Ops course project</footer>
+  </main>
+</body>
+</html>
