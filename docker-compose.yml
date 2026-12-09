@@ -8,6 +8,10 @@ services:
     build: ./services/link
     ports:
       - "8001:8000"
+    environment:
+      # Public addresses the web page uses from the browser (XP-38)
+      REDIRECT_PUBLIC_URL: http://localhost:8000
+      ANALYTICS_PUBLIC_URL: http://localhost:8003
     volumes:
       - link-data:/data
 
@@ -15,6 +19,8 @@ services:
     build: ./services/analytics
     ports:
       - "8003:8000"
+    environment:
+      WEB_ORIGIN: http://localhost:8001 # the web page may read click counts (XP-38)
     volumes:
       - click-data:/data
 

@@ -75,3 +75,33 @@ def test_metrics_endpoint_counts_requests(client):
     body = client.get("/metrics").text
 
     assert 'http_requests_total{handler="/links",method="POST",status="2xx"}' in body
+
+
+def test_home_page_is_served_with_the_public_addresses(client):
+    response = client.get("/")
+
+    assert response.status_code == 200
+    assert response.headers["content-type"].startswith("text/html")
+    assert '<meta name="redirect-url" content="http://localhost:8000">' in response.text
+    assert '<meta name="analytics-url" content="http://localhost:8003">' in response.text
+
+
+def test_home_page_has_security_headers(client):
+    headers = client.get("/").headers
+
+    assert "script-src 'self'" in headers["content-security-policy"]
+    assert "connect-src 'self' http://localhost:8003" in headers["content-security-policy"]
+    assert headers["x-content-type-options"] == "nosniff"
+
+
+def test_page_script_and_style_are_served(client):
+    assert "LinkLite web page" in client.get("/static/app.js").text
+    assert client.get("/static/style.css").status_code == 200
+
+
+def test_page_template_is_only_served_with_its_headers(client):
+    assert client.get("/static/index.html").status_code == 404
+
+
+def test_home_page_is_not_in_the_api_description(client):
+    assert "/" not in client.get("/openapi.json").json()["paths"]
