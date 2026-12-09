@@ -99,5 +99,9 @@ def test_page_script_and_style_are_served(client):
     assert client.get("/static/style.css").status_code == 200
 
 
+def test_page_template_is_only_served_with_its_headers(client):
+    assert client.get("/static/index.html").status_code == 404
+
+
 def test_home_page_is_not_in_the_api_description(client):
     assert "/" not in client.get("/openapi.json").json()["paths"]

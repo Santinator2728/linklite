@@ -75,7 +75,8 @@ def create_app(store: LinkStore | None = None) -> FastAPI:
         return {"status": "ok"}
 
     page = render_page()
-    app.mount("/static", StaticFiles(directory=WEB_DIR), name="static")
+    # Only the script and the style; the page template is served by home() with its headers.
+    app.mount("/static", StaticFiles(directory=WEB_DIR / "static"), name="static")
 
     @app.get("/", include_in_schema=False)
     def home() -> HTMLResponse:
