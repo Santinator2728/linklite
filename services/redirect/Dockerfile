@@ -1,4 +1,6 @@
 FROM python:3.12-slim
+# Links the published image to its repository (XP-52)
+LABEL org.opencontainers.image.source=https://github.com/Santinator2728/linklite
 
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1

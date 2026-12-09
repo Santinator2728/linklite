@@ -1,0 +1,12 @@
+# Staging deploy (XP-52). Used on top of docker-compose.yml:
+#   docker compose -f docker-compose.yml -f docker-compose.staging.yml ...
+# It names the LinkLite images after the registry and the commit, so the pipeline can publish
+# them once and then deploy exactly those images to staging, without building them again.
+# IMAGE_PREFIX and IMAGE_TAG are set by the pipeline (the tag is the commit SHA).
+services:
+  link:
+    image: ${IMAGE_PREFIX:?set IMAGE_PREFIX}/linklite-link:${IMAGE_TAG:?set IMAGE_TAG}
+  analytics:
+    image: ${IMAGE_PREFIX:?set IMAGE_PREFIX}/linklite-analytics:${IMAGE_TAG:?set IMAGE_TAG}
+  redirect:
+    image: ${IMAGE_PREFIX:?set IMAGE_PREFIX}/linklite-redirect:${IMAGE_TAG:?set IMAGE_TAG}
