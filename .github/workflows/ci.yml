@@ -220,3 +220,80 @@ jobs:
       - name: Stop the system
         if: always()
         run: docker compose down --volumes
+
+  # Continuous delivery (XP-52). Only after a merge to main, and only when every gate above has
+  # passed: publish the images of this commit, then deploy exactly those images to staging.
+  publish-images:
+    name: Publish images
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: [lint-and-test, quality-gate, sast, build-and-smoke-test, dast]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    env:
+      COMPOSE_FILE: docker-compose.yml:docker-compose.staging.yml
+      IMAGE_PREFIX: ghcr.io/santinator2728
+      IMAGE_TAG: ${{ github.sha }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Log in to GitHub Container Registry
+        env:
+          REGISTRY_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: echo "$REGISTRY_TOKEN" | docker login ghcr.io --username "$GITHUB_ACTOR" --password-stdin
+
+      - name: Build the images and tag them with the commit
+        run: docker compose build link analytics redirect
+
+      - name: Push the images to the registry
+        run: docker compose push link analytics redirect
+
+  deploy-staging:
+    name: Deploy to staging
+    needs: publish-images
+    runs-on: ubuntu-latest
+    environment: staging
+    permissions:
+      contents: read
+      packages: read
+    env:
+      COMPOSE_FILE: docker-compose.yml:docker-compose.staging.yml
+      IMAGE_PREFIX: ghcr.io/santinator2728
+      IMAGE_TAG: ${{ github.sha }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Log in to GitHub Container Registry
+        env:
+          REGISTRY_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: echo "$REGISTRY_TOKEN" | docker login ghcr.io --username "$GITHUB_ACTOR" --password-stdin
+
+      - name: Pull the published images of this commit (nothing is built here)
+        run: docker compose pull link analytics redirect
+
+      - name: Start the release in staging
+        run: docker compose up --no-build --detach --wait --wait-timeout 120
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Check the deployed release – smoke test
+        run: |
+          pip install httpx==0.28.1
+          python tests/system/smoke_test.py
+
+      - name: Check the deployed release – monitoring works
+        run: python tests/system/observability_check.py
+
+      - name: Show which images are running
+        run: docker compose images
+
+      - name: Service logs
+        if: always()
+        run: docker compose logs
+
+      - name: Stop staging
+        if: always()
+        run: docker compose down --volumes

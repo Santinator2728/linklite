@@ -59,4 +59,24 @@ uv venv --python 3.12 .venv && uv pip install --python .venv -r requirements-dev
 
 ## Pipeline
 
-Every pull request and push to `main` runs [CI](.github/workflows/ci.yml): lint (ruff) → unit tests with coverage ≥ 80% (pytest) → SAST (Semgrep) → build images and smoke test with Docker Compose.
+Every pull request runs [CI](.github/workflows/ci.yml). A pull request can only be merged into `main` when these six gates pass:
+
+1. **Lint and unit tests**: ruff, and pytest with coverage of at least 80%.
+2. **SAST (Semgrep)**: security rules on the code.
+3. **Quality gate (SonarCloud)**: quality, security and coverage of the new code.
+4. **Build images and smoke test**: builds the system with Docker Compose, tests it end to end, checks Prometheus and Grafana, then stops analytics-service and checks that the alerts fire while redirects keep working.
+5. **AI code review**: Claude reviews the diff (see `ai-gates/code-review/`).
+6. **DAST (OWASP ZAP)**: attacks the running services (see `dast/`).
+
+After a merge to `main` the same gates run again (except the AI code review, which reviews pull requests only), and then the pipeline delivers the release:
+
+7. **Publish images**: the three LinkLite images are pushed to GitHub Container Registry (`ghcr.io/santinator2728/linklite-*`), tagged with the commit SHA.
+8. **Deploy to staging**: exactly those images are pulled (nothing is built again) and started in the `staging` environment, then the deployed release is checked with the smoke test and the observability check. Each deployment is listed on the repository's *Environments* page. Staging is temporary: it runs on the CI runner and is stopped after the checks.
+
+Known limitation: the publish job builds the images again instead of reusing the ones the gates tested. That is why the deploy job tests the published images once more before the release counts as deployed.
+
+To run the staging setup on your own machine with images you built locally:
+
+```bash
+COMPOSE_FILE=docker-compose.yml:docker-compose.staging.yml IMAGE_PREFIX=local IMAGE_TAG=dev docker compose up --build
+```
