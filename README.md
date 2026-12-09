@@ -18,6 +18,11 @@ Three small FastAPI services, each owning its data (see [ADR-001](docs/adr/ADR-0
 
 ```bash
 docker compose up --build
+```
+
+Then open **http://localhost:8001** to create short links and see how many times each one was opened. The same can be done with the API:
+
+```bash
 curl -X POST localhost:8001/links -H 'Content-Type: application/json' -d '{"url": "https://example.com"}'
 curl -i localhost:8000/<code>
 ```
